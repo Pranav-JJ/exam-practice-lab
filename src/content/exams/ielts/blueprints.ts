@@ -1,5 +1,40 @@
-import type { Blueprint } from '../../../domain/types';
+import type { Blueprint, ScoreEstimate } from '../../../domain/types';
 import { FORMAT_CHECKED_ON, SOURCES } from '../../shared/sources';
+
+const CAVEAT =
+  'Unofficial estimate based on the average marks IELTS publishes for bands 5–8. IELTS notes the precise marks needed vary slightly between test versions, and these practice items are not official test material.';
+
+// Benchmarks as published on ielts.org ("IELTS scoring in detail"), checked 2026-09-28.
+const ESTIMATES: ScoreEstimate[] = [
+  {
+    sectionId: 'listening',
+    scaleName: 'IELTS Listening band',
+    itemCount: 40,
+    step: 0.5,
+    anchors: [
+      { minRaw: 16, score: 5 },
+      { minRaw: 23, score: 6 },
+      { minRaw: 30, score: 7 },
+      { minRaw: 35, score: 8 },
+    ],
+    source: SOURCES.ieltsScoring,
+    caveat: CAVEAT,
+  },
+  {
+    sectionId: 'reading',
+    scaleName: 'IELTS Academic Reading band',
+    itemCount: 40,
+    step: 0.5,
+    anchors: [
+      { minRaw: 15, score: 5 },
+      { minRaw: 23, score: 6 },
+      { minRaw: 30, score: 7 },
+      { minRaw: 35, score: 8 },
+    ],
+    source: SOURCES.ieltsScoring,
+    caveat: CAVEAT,
+  },
+];
 
 export const IELTS_ACADEMIC: Blueprint = {
   id: 'ielts-academic',
@@ -12,6 +47,7 @@ export const IELTS_ACADEMIC: Blueprint = {
   scoreReporting:
     'Official IELTS results are band scores awarded by trained examiners. This app shows raw practice accuracy for Listening and Reading, and self-review for Writing and Speaking. It never estimates a band.',
   defaultSecondsPerItem: 90,
+  scoreEstimates: ESTIMATES,
   scoring: {
     multipleChoice: 'all-or-nothing',
     ordering: 'all-or-nothing',
@@ -23,9 +59,14 @@ export const IELTS_ACADEMIC: Blueprint = {
   verification: {
     status: 'verified',
     verifiedOn: FORMAT_CHECKED_ON,
-    sources: [SOURCES.ieltsAcademic, SOURCES.ieltsListening, SOURCES.ieltsWriting],
+    sources: [
+      SOURCES.ieltsAcademic,
+      SOURCES.ieltsListening,
+      SOURCES.ieltsWriting,
+      SOURCES.ieltsScoring,
+    ],
     unverifiedFields: [
-      'Band score scale and rounding rules (not confirmed from the pages checked)',
+      'Raw-to-band marks between the published benchmarks (only bands 5, 6, 7 and 8 are published)',
       'Listening transfer time on computer-delivered tests',
     ],
   },

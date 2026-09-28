@@ -1,6 +1,7 @@
 import {
   EXAMS,
   defaultBlueprint,
+  formsForExam,
   getBlueprint,
   getExam,
   questionsForBlueprint,
@@ -78,6 +79,19 @@ export function HomePage() {
                   <strong>Format:</strong> {bp.name} ({bp.sections.map((s) => s.name).join(', ')})
                   <br />
                   <strong>{count}</strong> original practice items
+                  {formsForExam(exam.id).length > 0 && (
+                    <>
+                      <br />
+                      <strong>
+                        {formsForExam(exam.id).filter((f) => f.kind === 'full-length').length}
+                      </strong>{' '}
+                      full-length mock ·{' '}
+                      <strong>
+                        {formsForExam(exam.id).filter((f) => f.kind === 'section-test').length}
+                      </strong>{' '}
+                      section tests with official timing
+                    </>
+                  )}
                 </p>
                 <div className="row">
                   <a

@@ -72,7 +72,7 @@ export function DashboardPage() {
                       <td>{examName(attempt.config.examId)}</td>
                       <td>
                         {attempt.config.mode === 'mock' ? 'Mock · ' : ''}
-                        {attempt.segments.map((s) => s.title).join(', ')}
+                        {attempt.config.label ?? attempt.segments.map((s) => s.title).join(', ')}
                       </td>
                       <td>
                         {summary.total.percent === null

@@ -5,6 +5,7 @@ import { QuestionView } from '../components/QuestionView';
 import { RubricSelfReview } from '../components/RubricSelfReview';
 import { formatDuration } from '../domain/timer/timer';
 import type { ItemResult } from '../domain/scoring/summary';
+import { estimateScore } from '../domain/scoring/estimate';
 import { href } from '../router';
 import { startFromIds, startPractice } from '../services/practice';
 import { saveSelfReview, toggleBookmark, useAppData } from '../services/store';
@@ -55,6 +56,20 @@ export function ResultsPage({ attemptId }: { attemptId: string }) {
   const timeRemaining =
     summary.timeLimitMs === null ? null : Math.max(0, summary.timeLimitMs - summary.timeUsedMs);
   const allIds = attempt.segments.flatMap((s) => s.questionIds);
+  const estimates = (blueprint?.scoreEstimates ?? []).flatMap((table) => {
+    const section = summary.bySection.find((s) => s.sectionId === table.sectionId);
+    const est = section && estimateScore(table, section.tally.earned, section.tally.possible);
+    return est
+      ? [
+          {
+            ...est,
+            raw: section.tally.earned,
+            possible: section.tally.possible,
+            source: table.source,
+          },
+        ]
+      : [];
+  });
 
   return (
     <>
@@ -65,7 +80,8 @@ export function ResultsPage({ attemptId }: { attemptId: string }) {
         Results: {exam?.name} {attempt.config.mode === 'mock' ? 'mock test' : 'practice'}
       </h1>
       <p className="muted">
-        {blueprint?.name} · {attempt.segments.map((s) => s.title).join(', ')} · submitted{' '}
+        {blueprint?.name} ·{' '}
+        {attempt.config.label ?? attempt.segments.map((s) => s.title).join(', ')} · submitted{' '}
         {formatDate(attempt.submittedAt ?? attempt.createdAt)}
       </p>
 
@@ -83,6 +99,41 @@ export function ResultsPage({ attemptId }: { attemptId: string }) {
           These numbers are raw accuracy on original practice items. {blueprint?.scoreReporting}
         </p>
       </Notice>
+
+      {attempt.config.formId && blueprint && (
+        <section aria-labelledby="estimate-heading" className="card estimate">
+          <h2 id="estimate-heading" className="h3">
+            Score estimate
+          </h2>
+          {estimates.length > 0 ? (
+            <>
+              <ul className="estimate-list">
+                {estimates.map((e) => (
+                  <li key={e.scaleName}>
+                    <span className="muted small">{e.scaleName} (unofficial estimate)</span>
+                    <strong className="estimate-value">{e.label}</strong>
+                    <span className="small">
+                      from {e.raw} / {e.possible} correct
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="small muted">
+                {estimates[0]!.caveat}{' '}
+                <a href={estimates[0]!.source.url} target="_blank" rel="noreferrer">
+                  Published benchmarks
+                </a>
+              </p>
+            </>
+          ) : (
+            <p className="small">
+              {blueprint.scoreEstimates?.length
+                ? 'Estimates need a complete, full-length section. Answer a full section to see one.'
+                : `${exam?.owner ?? 'The exam owner'} does not publish a conversion from raw marks to official ${exam?.name ?? ''} scores (official scores are equated across test forms), so no estimate is shown. Use the raw accuracy above, or take an official practice test for a scaled score.`}
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="summary-heading">
         <h2 id="summary-heading" className="sr-only">

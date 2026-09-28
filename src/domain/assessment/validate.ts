@@ -5,6 +5,7 @@ import {
   type Blueprint,
   type ContentSource,
   type Question,
+  type TestForm,
 } from '../types';
 
 export interface ValidationResult {
@@ -236,6 +237,67 @@ export function validateBlueprint(input: unknown): ValidationResult {
     );
     if (v.status === 'needs-verification')
       warnings.push(`blueprint "${b.id}" needs verification before release`);
+  }
+  return { errors, warnings };
+}
+
+/**
+ * Validates a fixed test form against its blueprint and the question bank. A full-length
+ * form must match the blueprint's official item count and minutes for every section, so
+ * "official timing" really is the official timing.
+ */
+export function validateForm(
+  form: TestForm,
+  blueprint: Blueprint | undefined,
+  getQuestion: (id: string) => Question | undefined,
+): ValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (!isNonEmptyString(form.id) || !isNonEmptyString(form.title))
+    errors.push('form needs an id and title');
+  if (!blueprint)
+    return { errors: [...errors, `blueprint "${form.blueprintId}" does not exist`], warnings };
+  if (blueprint.verification.status !== 'verified')
+    errors.push('forms require a verified blueprint');
+  if (!Array.isArray(form.segments) || form.segments.length === 0)
+    errors.push('form needs at least one segment');
+  validateSource(form.source, form.licenseStatus !== 'original', errors, 'form.source');
+
+  const seen = new Set<string>();
+  for (const seg of form.segments ?? []) {
+    if (!blueprint.sections.some((s) => s.id === seg.sectionId)) {
+      errors.push(`segment "${seg.id}" uses unknown section "${seg.sectionId}"`);
+    }
+    if (!(seg.minutes > 0)) errors.push(`segment "${seg.id}" minutes must be positive`);
+    if (seg.questionIds.length === 0) errors.push(`segment "${seg.id}" has no questions`);
+    for (const qid of seg.questionIds) {
+      if (seen.has(qid)) errors.push(`question "${qid}" appears twice in the form`);
+      seen.add(qid);
+      const q = getQuestion(qid);
+      if (!q) errors.push(`question "${qid}" is not published`);
+      else if (q.blueprintId !== form.blueprintId || q.sectionId !== seg.sectionId) {
+        errors.push(`question "${qid}" does not belong to ${form.blueprintId}/${seg.sectionId}`);
+      }
+    }
+  }
+
+  if (form.kind === 'full-length') {
+    for (const s of blueprint.sections) {
+      const segs = form.segments.filter((g) => g.sectionId === s.id);
+      const items = segs.reduce((n, g) => n + g.questionIds.length, 0);
+      const minutes = segs.reduce((n, g) => n + g.minutes, 0);
+      if (segs.length === 0) errors.push(`full-length form is missing section "${s.id}"`);
+      if (s.officialItemCount !== null && items !== s.officialItemCount) {
+        errors.push(
+          `section "${s.id}" has ${items} items; official count is ${s.officialItemCount}`,
+        );
+      }
+      if (s.officialMinutes !== null && minutes !== s.officialMinutes) {
+        errors.push(
+          `section "${s.id}" totals ${minutes} min; official time is ${s.officialMinutes} min`,
+        );
+      }
+    }
   }
   return { errors, warnings };
 }

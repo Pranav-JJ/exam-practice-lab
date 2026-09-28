@@ -10,7 +10,7 @@ import {
   stopTimer,
   type TimerState,
 } from '../timer/timer';
-import type { Blueprint, Question } from '../types';
+import type { Blueprint, Question, TestForm } from '../types';
 
 export type AttemptMode = 'practice' | 'mock';
 export type FeedbackMode = 'immediate' | 'end';
@@ -28,6 +28,8 @@ export interface AttemptConfig {
   count: number | null;
   /** Explicit question list (retry, review mistakes, bookmarks). */
   questionIds?: string[];
+  /** A fixed test form (full-length mock or section test) with exact segment timing. */
+  formId?: string;
   seed: number;
   label?: string;
 }
@@ -101,7 +103,9 @@ export function createAttempt(
   pool: Question[],
   now: number,
   id: string,
+  form?: TestForm,
 ): Attempt {
+  if (form) return createFormAttempt(config, form, pool, now, id);
   const questions = config.questionIds
     ? config.questionIds
         .map((qid) => pool.find((q) => q.id === qid))
@@ -136,6 +140,48 @@ export function createAttempt(
       },
     ];
   }
+  return initAttempt(config, segments, questions, now, id);
+}
+
+/** Builds an attempt from a fixed form: one segment per timed part, each with its exact limit. */
+function createFormAttempt(
+  config: AttemptConfig,
+  form: TestForm,
+  pool: Question[],
+  now: number,
+  id: string,
+): Attempt {
+  const byId = new Map(pool.map((q) => [q.id, q]));
+  const strict = config.mode === 'mock';
+  const segments: Segment[] = form.segments
+    .map((g) => ({ g, ids: g.questionIds.filter((qid) => byId.has(qid)) }))
+    .filter(({ ids }) => ids.length > 0)
+    .map(({ g, ids }) => ({
+      id: g.id,
+      title: g.title,
+      questionIds: ids,
+      timer: createTimer(
+        config.timer.kind === 'off'
+          ? null
+          : config.timer.kind === 'custom'
+            ? Math.max(1, config.timer.minutes) * 60_000
+            : g.minutes * 60_000,
+        strict,
+      ),
+      status: 'pending' as const,
+    }));
+  const questions = segments.flatMap((s) => s.questionIds.map((qid) => byId.get(qid)!));
+  if (questions.length === 0) throw new EmptySelectionError();
+  return initAttempt(config, segments, questions, now, id);
+}
+
+function initAttempt(
+  config: AttemptConfig,
+  segments: Segment[],
+  questions: Question[],
+  now: number,
+  id: string,
+): Attempt {
   segments[0] = { ...segments[0]!, status: 'active', timer: startTimer(segments[0]!.timer, now) };
 
   const items: Record<string, ItemState> = {};

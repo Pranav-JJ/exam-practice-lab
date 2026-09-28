@@ -59,6 +59,16 @@ src/
 docs/CONTENT_AUTHORING.md   how to add questions, blueprints and exams safely
 ```
 
+### Mock tests and grading
+
+- **Full-length mocks with official timing.** Every exam has original, fixed test forms (`TestForm`) that mirror the official structure item for item. Each timed part uses the exact official limit, for example GRE Verbal 12 questions in 18 minutes, or TOEFL Writing 12 items in 23 minutes. The validator rejects a full-length form whose item counts or minutes differ from the blueprint.
+- **Section tests.** These are shorter fixed tests for a single section with that section's official timing.
+- **Unseen mocks.** Questions in a full-length form set `reservedForForm`, so random practice never shows them.
+- **Score estimates.** These appear only where the exam owner publishes a raw-to-score table:
+  - **IELTS** publishes average marks for bands 5–8 in Listening and Academic Reading. After a complete 40-question section the results page shows a labelled _unofficial_ band estimate.
+  - **ETS** publishes no raw-to-scale conversion for TOEFL, TOEIC or GRE. Official scores are equated per form, so the app explains this rather than inventing a scaled score.
+- **Official practice.** Each exam page links to the owner's free official practice tests (TOEFL Jan 2026 sample tests, the TOEIC sample test, IELTS, British Council and IDP practice, GRE POWERPREP). They are linked, not copied, because official questions cannot be redistributed.
+
 ### Key behaviors
 
 - **Data-driven rendering.** Questions render from content files through one `QuestionView`, with no exam-specific screens. It supports single choice, multiple answer, true/false/not given, fill in the blank (normalized matching), numeric entry (fractions and decimals), ordering, matching, passages, listening and rubric tasks.

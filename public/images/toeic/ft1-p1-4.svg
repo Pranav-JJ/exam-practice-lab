@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img">
+  <rect width="480" height="320" fill="#dff0f7"/>
+  <rect x="0" y="220" width="480" height="100" fill="#9ccc7a"/>
+  <rect x="280" y="200" width="46" height="40" fill="#b8683a"/>
+  <rect x="345" y="200" width="46" height="40" fill="#b8683a"/>
+  <rect x="410" y="200" width="46" height="40" fill="#b8683a"/>
+  <g fill="#3f9150"><circle cx="295" cy="185" r="18"/><circle cx="312" cy="178" r="18"/><circle cx="360" cy="182" r="20"/><circle cx="378" cy="186" r="16"/><circle cx="425" cy="180" r="18"/><circle cx="442" cy="186" r="16"/></g>
+  <g fill="#e46b8a"><circle cx="300" cy="172" r="6"/><circle cx="368" cy="168" r="6"/><circle cx="432" cy="170" r="6"/></g>
+  <rect x="150" y="130" width="56" height="95" rx="14" fill="#e6a23c"/>
+  <rect x="155" y="220" width="16" height="70" fill="#2e4a6b"/><rect x="185" y="220" width="16" height="70" fill="#2e4a6b"/>
+  <circle cx="178" cy="108" r="22" fill="#c68b62"/>
+  <path d="M154 108 q24 -40 48 0 l4 30 q-10 -20 -8 -34 q-20 -14 -40 0 q2 14 -8 34z" fill="#2b1d14"/>
+  <path d="M200 150 l40 22" stroke="#e6a23c" stroke-width="13" stroke-linecap="round"/>
+  <rect x="232" y="160" width="40" height="30" rx="6" fill="#4a90c2"/>
+  <path d="M272 168 l30 -2" stroke="#4a90c2" stroke-width="6"/>
+  <g stroke="#7fc4ec" stroke-width="3"><line x1="304" y1="168" x2="300" y2="180"/><line x1="308" y1="168" x2="308" y2="182"/><line x1="312" y1="168" x2="316" y2="180"/></g>
+</svg>

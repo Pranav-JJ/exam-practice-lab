@@ -5,7 +5,10 @@ import { App } from './App';
 import { EXAMS, getQuestion } from './content/catalog';
 import { currentQuestionId } from './domain/assessment/attempt';
 import type { Question } from './domain/types';
-import { getData, reloadFromStorage, startAttempt } from './services/store';
+import { dispatch, getData, reloadFromStorage, startAttempt } from './services/store';
+
+const dispatchAnswer = (questionId: string, response: string | string[]) =>
+  dispatch({ type: 'answer', questionId, response });
 
 function go(path: string) {
   act(() => {
@@ -144,7 +147,8 @@ describe.each(EXAMS.map((e) => e.id))('complete practice flow: %s', (examId) => 
       expect(screen.getAllByText(/Practice self-review only/).length).toBeGreaterThan(0);
     }
     expect(screen.getAllByText('Original practice').length).toBeGreaterThan(0);
-  });
+    // Answers every practice question through the UI, so it needs more than the default timeout.
+  }, 120_000);
 });
 
 describe('test-taking behavior', () => {
@@ -317,5 +321,110 @@ describe('results, bookmarks and dashboard', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Submit test' })[0]!);
     expect(await screen.findByText('100% correct')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /missed/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('mock tests with official timing', () => {
+  it('lists full-length mocks and official practice links on the exam page', () => {
+    renderAt('#/exam/gre');
+    expect(
+      screen.getByRole('heading', { name: 'Mock tests with official timing' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'GRE General Full-Length Mock Test 1' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'POWERPREP free practice tests' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('ets.org'),
+    );
+  });
+
+  it('runs a full-length mock with the exact official time for each part', async () => {
+    renderAt('#/exam/gre');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start GRE General Full-Length Mock Test 1 (timed)' }),
+    );
+    await screen.findByRole('heading', { level: 1, name: /Question 1/ });
+    const a = getData().active!;
+    expect(a.segments.map((s) => [s.questionIds.length, s.timer.limitMs! / 60_000])).toEqual([
+      [1, 30],
+      [12, 18],
+      [12, 21],
+      [15, 23],
+      [15, 26],
+    ]);
+    expect(screen.getByRole('timer')).toHaveTextContent('30:00');
+    expect(screen.getByText(/Section 1 of 5/)).toBeInTheDocument();
+  });
+
+  it('keeps full-length mock questions out of random practice', () => {
+    startAttempt({
+      examId: 'gre',
+      blueprintId: 'gre-general-2023',
+      mode: 'practice',
+      feedback: 'end',
+      timer: { kind: 'off' },
+      sectionIds: [],
+      filters: {},
+      count: null,
+      seed: 3,
+    });
+    const ids = getData().active!.segments.flatMap((s) => s.questionIds);
+    expect(ids.some((id) => getQuestion(id)?.reservedForForm)).toBe(false);
+  });
+
+  it('shows an unofficial IELTS band estimate after a complete listening section', async () => {
+    startAttempt({
+      examId: 'ielts',
+      blueprintId: 'ielts-academic',
+      mode: 'mock',
+      feedback: 'end',
+      timer: { kind: 'blueprint' },
+      sectionIds: [],
+      filters: {},
+      count: null,
+      formId: 'ielts-academic-ft1',
+      seed: 1,
+      label: 'IELTS Academic Full-Length Mock Test 1',
+    });
+    const listening = getData().active!.segments[0]!.questionIds;
+    expect(listening).toHaveLength(40);
+    // Answer 31 of 40 correctly using the answer key.
+    listening.slice(0, 31).forEach((id) => {
+      const q = getQuestion(id)!;
+      const key = q.acceptedAnswers?.[0] ?? q.correctAnswer!;
+      act(() => {
+        dispatchAnswer(id, key);
+      });
+    });
+    renderAt('#/test');
+    for (let i = 0; i < 4; i++) {
+      const finish = screen.queryAllByRole('button', { name: 'Finish section' })[0];
+      if (finish) fireEvent.click(finish);
+    }
+    fireEvent.click(screen.getAllByRole('button', { name: 'Submit test' })[0]!);
+    expect(await screen.findByRole('heading', { name: 'Score estimate' })).toBeInTheDocument();
+    expect(screen.getByText('about 7 – 7.5')).toBeInTheDocument();
+    expect(screen.getByText('IELTS Listening band (unofficial estimate)')).toBeInTheDocument();
+  });
+
+  it('explains why no estimate is shown for exams without a published conversion', async () => {
+    startAttempt({
+      examId: 'gre',
+      blueprintId: 'gre-general-2023',
+      mode: 'mock',
+      feedback: 'end',
+      timer: { kind: 'blueprint' },
+      sectionIds: [],
+      filters: {},
+      count: null,
+      formId: 'gre-general-ft1',
+      seed: 1,
+    });
+    renderAt('#/test');
+    for (let i = 0; i < 4; i++)
+      fireEvent.click(screen.getAllByRole('button', { name: 'Finish section' })[0]!);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Submit test' })[0]!);
+    expect(await screen.findByText(/does not publish a conversion/)).toBeInTheDocument();
   });
 });

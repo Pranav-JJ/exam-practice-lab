@@ -1,18 +1,20 @@
 import {
   isPublishable,
   validateBlueprint,
+  validateForm,
   validateQuestion,
   type QuestionContext,
 } from '../domain/assessment/validate';
-import type { Blueprint, Exam, Passage, Question } from '../domain/types';
+import type { Blueprint, Exam, Passage, Question, TestForm } from '../domain/types';
 import { GRE_GENERAL_2023 } from './exams/gre/blueprints';
-import { GRE_PASSAGES, GRE_QUESTIONS } from './exams/gre/questions';
+import { GRE_CONTENT } from './exams/gre';
 import { IELTS_ACADEMIC } from './exams/ielts/blueprints';
-import { IELTS_PASSAGES, IELTS_QUESTIONS } from './exams/ielts/questions';
+import { IELTS_CONTENT } from './exams/ielts';
 import { TOEFL_IBT_2023, TOEFL_IBT_2026 } from './exams/toefl/blueprints';
-import { TOEFL_PASSAGES, TOEFL_QUESTIONS } from './exams/toefl/questions';
+import { TOEFL_CONTENT } from './exams/toefl';
 import { TOEIC_LR } from './exams/toeic/blueprints';
-import { TOEIC_PASSAGES, TOEIC_QUESTIONS } from './exams/toeic/questions';
+import { TOEIC_CONTENT } from './exams/toeic';
+import { OFFICIAL_PRACTICE } from './shared/sources';
 
 // To add an exam: create src/content/exams/<id>/{blueprints,questions}.ts and
 // register it here. No component changes are required.
@@ -25,6 +27,7 @@ export const EXAMS: Exam[] = [
     officialUrl: 'https://www.ets.org/toefl.html',
     description:
       'Academic English for university admission: reading, listening, writing and speaking.',
+    officialPractice: OFFICIAL_PRACTICE.toefl,
     blueprints: [TOEFL_IBT_2026, TOEFL_IBT_2023],
   },
   {
@@ -35,6 +38,7 @@ export const EXAMS: Exam[] = [
     officialUrl: 'https://www.ets.org/toeic.html',
     description:
       'Workplace English: short conversations, talks, emails, notices and business texts.',
+    officialPractice: OFFICIAL_PRACTICE.toeic,
     blueprints: [TOEIC_LR],
   },
   {
@@ -45,6 +49,7 @@ export const EXAMS: Exam[] = [
     officialUrl: 'https://ielts.org',
     description:
       'English for study and professional registration, with a face-to-face speaking test.',
+    officialPractice: OFFICIAL_PRACTICE.ielts,
     blueprints: [IELTS_ACADEMIC],
   },
   {
@@ -55,23 +60,16 @@ export const EXAMS: Exam[] = [
     officialUrl: 'https://www.ets.org/gre.html',
     description:
       'Graduate admissions: verbal reasoning, quantitative reasoning and analytical writing.',
+    officialPractice: OFFICIAL_PRACTICE.gre,
     blueprints: [GRE_GENERAL_2023],
   },
 ];
 
-export const ALL_QUESTIONS: Question[] = [
-  ...TOEFL_QUESTIONS,
-  ...TOEIC_QUESTIONS,
-  ...IELTS_QUESTIONS,
-  ...GRE_QUESTIONS,
-];
+const CONTENT = [TOEFL_CONTENT, TOEIC_CONTENT, IELTS_CONTENT, GRE_CONTENT];
 
-export const ALL_PASSAGES: Passage[] = [
-  ...TOEFL_PASSAGES,
-  ...TOEIC_PASSAGES,
-  ...IELTS_PASSAGES,
-  ...GRE_PASSAGES,
-];
+export const ALL_QUESTIONS: Question[] = CONTENT.flatMap((c) => c.questions);
+export const ALL_PASSAGES: Passage[] = CONTENT.flatMap((c) => c.passages);
+export const ALL_FORMS: TestForm[] = CONTENT.flatMap((c) => c.forms);
 
 export const ALL_BLUEPRINTS: Blueprint[] = EXAMS.flatMap((e) => e.blueprints);
 
@@ -84,7 +82,7 @@ export const CATALOG_CONTEXT: QuestionContext = {
 
 export interface CatalogReport {
   id: string;
-  kind: 'question' | 'blueprint';
+  kind: 'question' | 'blueprint' | 'form';
   errors: string[];
   warnings: string[];
 }
@@ -105,16 +103,34 @@ export function validateCatalog(): CatalogReport[] {
     if (bp?.verification.status === 'needs-verification') {
       r.errors.push('questions cannot be published against an unverified blueprint');
     }
+    if (q.reservedForForm) {
+      const form = ALL_FORMS.find((f) => f.id === q.reservedForForm);
+      if (!form) r.errors.push(`reservedForForm "${q.reservedForForm}" does not exist`);
+      else if (!form.segments.some((g) => g.questionIds.includes(q.id))) {
+        r.errors.push(`reserved for "${form.id}" but not used in it`);
+      }
+    }
     reports.push({ id: q.id, kind: 'question', ...r });
+  }
+  const bank = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
+  const formIds = new Set<string>();
+  for (const f of ALL_FORMS) {
+    const r = validateForm(
+      f,
+      ALL_BLUEPRINTS.find((b) => b.id === f.blueprintId),
+      (id) => bank.get(id),
+    );
+    if (formIds.has(f.id)) r.errors.push('duplicate form id');
+    formIds.add(f.id);
+    reports.push({ id: f.id, kind: 'form', ...r });
   }
   return reports;
 }
 
 // At runtime only valid, non-draft questions are served; invalid ones are logged.
+const report = validateCatalog();
 const invalid = new Set(
-  validateCatalog()
-    .filter((r) => r.kind === 'question' && r.errors.length)
-    .map((r) => r.id),
+  report.filter((r) => r.kind === 'question' && r.errors.length).map((r) => r.id),
 );
 if (invalid.size && import.meta.env.DEV) console.warn('Excluded invalid questions:', [...invalid]);
 
@@ -132,3 +148,21 @@ export const questionsForBlueprint = (blueprintId: string) =>
   PUBLISHED.filter((q) => q.blueprintId === blueprintId);
 export const defaultBlueprint = (exam: Exam) =>
   exam.blueprints.find((b) => b.status === 'current') ?? exam.blueprints[0]!;
+
+/** Questions available for random practice: everything except items held back for a mock. */
+export const practicePool = (blueprintId: string) =>
+  questionsForBlueprint(blueprintId).filter((q) => !q.reservedForForm);
+
+// A form is served only if it validates and every question in it is published.
+const invalidForms = new Set(
+  report.filter((r) => r.kind === 'form' && r.errors.length).map((r) => r.id),
+);
+if (invalidForms.size && import.meta.env.DEV)
+  console.warn('Excluded invalid forms:', [...invalidForms]);
+const PUBLISHED_FORMS = ALL_FORMS.filter(
+  (f) =>
+    !invalidForms.has(f.id) && f.segments.every((g) => g.questionIds.every((id) => byId.has(id))),
+);
+
+export const getForm = (id: string) => PUBLISHED_FORMS.find((f) => f.id === id);
+export const formsForExam = (examId: string) => PUBLISHED_FORMS.filter((f) => f.examId === examId);

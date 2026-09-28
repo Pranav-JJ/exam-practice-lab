@@ -1045,3 +1045,44 @@ legend.prompt {
     scroll-behavior: auto !important;
   }
 }
+
+/* Test lineup and estimates */
+.lineup {
+  margin-bottom: 8px;
+}
+.form-card {
+  display: flex;
+  flex-direction: column;
+}
+.form-card h3 {
+  margin: 4px 0;
+}
+.form-card .row:last-child {
+  margin-top: auto;
+}
+.segment-list {
+  padding-left: 1.2em;
+  margin: 4px 0 8px;
+}
+.estimate {
+  margin: 16px 0;
+  border-color: var(--primary);
+}
+.estimate-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.estimate-list li {
+  display: flex;
+  flex-direction: column;
+}
+.estimate-value {
+  font-size: 1.5rem;
+}
+.blueprint-info .card {
+  margin-top: 16px;
+  box-shadow: none;
+}

@@ -120,6 +120,8 @@ export interface Question {
   licenseStatus: LicenseStatus;
   isOfficial?: boolean;
   version: string;
+  /** Held back from random practice so a mock test stays unseen; still reachable by id. */
+  reservedForForm?: string;
 }
 
 export type Gradability = 'objective' | 'rubric' | 'mixed';
@@ -170,6 +172,51 @@ export interface Blueprint {
   verification: BlueprintVerification;
   /** Fallback seconds per item when a section has no verified timing. */
   defaultSecondsPerItem: number;
+  /** Published raw-to-scale benchmarks, where the exam owner publishes them. */
+  scoreEstimates?: ScoreEstimate[];
+}
+
+/**
+ * A benchmark table published by the exam owner, e.g. "30 of 40 correct is about band 7".
+ * Estimates are only shown for a complete, full-length section and are always labelled unofficial.
+ */
+export interface ScoreEstimate {
+  sectionId: string;
+  scaleName: string;
+  /** Number of items the published table assumes (e.g. 40). */
+  itemCount: number;
+  /** Minimum raw score for each benchmark score, any order. */
+  anchors: { minRaw: number; score: number }[];
+  /** Step between reported scores, e.g. 0.5 for IELTS bands. */
+  step: number;
+  source: ContentSource;
+  caveat: string;
+}
+
+export interface FormSegment {
+  id: string;
+  title: string;
+  sectionId: string;
+  /** Exact time limit for this timed part, in minutes. */
+  minutes: number;
+  questionIds: string[];
+  note?: string;
+}
+
+/** A fixed, curated test: a full-length mock or a timed section test. */
+export interface TestForm {
+  id: string;
+  examId: string;
+  blueprintId: string;
+  title: string;
+  description: string;
+  kind: 'full-length' | 'section-test';
+  segments: FormSegment[];
+  timingNote: string;
+  source: ContentSource;
+  licenseStatus: LicenseStatus;
+  /** Structural details of this form not confirmed against a primary source. */
+  unverified?: string[];
 }
 
 export interface Exam {
@@ -180,4 +227,6 @@ export interface Exam {
   officialUrl: string;
   description: string;
   blueprints: Blueprint[];
+  /** Links to the exam owner's own free practice material. Never copied into the app. */
+  officialPractice?: ContentSource[];
 }

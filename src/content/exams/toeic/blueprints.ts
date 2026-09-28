@@ -23,9 +23,10 @@ export const TOEIC_LR: Blueprint = {
     status: 'verified',
     verifiedOn: FORMAT_CHECKED_ON,
     sources: [SOURCES.toeicLr, SOURCES.toeicScores],
-    unverifiedFields: ['Number of questions in each individual part (1–7)'],
-    notes:
-      'Part 1 (Photographs) needs original or licensed photographs. None are seeded yet, so Part 1 has no practice items.',
+    unverifiedFields: [
+      'Number of questions in each part; forms here use the commonly cited 6 / 25 / 39 / 30 and 30 / 16 / 54 split',
+    ],
+    notes: 'Part 1 (Photographs) uses original illustrations created for this app.',
   },
   sections: [
     {

@@ -108,10 +108,24 @@ When a format changes:
 - `gre-general-2023`: score scales.
 - `toefl-ibt-2026`: per-task item counts, which vary because the test is adaptive.
 
+## Test forms (mock tests and section tests)
+
+Fixed tests are `TestForm` objects built with `defineForm` and exported through the exam's `index.ts`:
+
+- `kind: 'full-length'` must contain every blueprint section. For each section, its segments must add up to the blueprint's `officialItemCount` and `officialMinutes`; the validator enforces this. Split a section into several timed segments when the real test does, as with GRE Verbal (18 + 23 minutes).
+- `kind: 'section-test'` covers any subset of sections. Use official timing where the composition matches a real section. Otherwise say in `timingNote` that the timing is scaled.
+- Give every question used in a full-length form `reservedForForm: '<form id>'` so it never appears in random practice. It can still be retried by id from the results page.
+- Count one question per mark. For IELTS, write matching tasks as separate single-choice questions, so a 40-question section has 40 marks and the band estimate applies.
+- Record anything structural you could not verify (for example the TOEIC per-part split) in `unverified`.
+
+## Score estimates
+
+Add `scoreEstimates` to a blueprint **only** when the exam owner publishes raw-to-score benchmarks. Cite the source and include a caveat. Estimates appear only for complete sections of `itemCount` items, and are always labelled unofficial. Never derive a conversion for ETS tests: ETS publishes none.
+
 ## Adding a new exam
 
 1. Create `src/content/exams/<id>/blueprints.ts` and `questions.ts`.
-2. Register the exam in `EXAMS`, and its questions and passages in `ALL_QUESTIONS` and `ALL_PASSAGES`, in [src/content/catalog.ts](../src/content/catalog.ts).
+2. Export an `ExamContent` object (`questions`, `passages`, `forms`) from `src/content/exams/<id>/index.ts`, then add the exam to `EXAMS` and `CONTENT` in [src/content/catalog.ts](../src/content/catalog.ts).
 3. Run `npm test`. No component changes are needed.
 
 ## Checklist before merging content

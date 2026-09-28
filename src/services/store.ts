@@ -1,5 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import { getBlueprint, getQuestion, questionsForBlueprint } from '../content/catalog';
+import {
+  getBlueprint,
+  getForm,
+  getQuestion,
+  practicePool,
+  questionsForBlueprint,
+} from '../content/catalog';
 import {
   attemptReducer,
   createAttempt,
@@ -62,9 +68,13 @@ export function startAttempt(config: AttemptConfig, now = Date.now()): Attempt {
   const attempt = createAttempt(
     config,
     blueprint,
-    questionsForBlueprint(blueprint.id),
+    // Random sets draw only from the practice pool so mock-test items stay unseen.
+    config.formId || config.questionIds
+      ? questionsForBlueprint(blueprint.id)
+      : practicePool(blueprint.id),
     now,
     newId(),
+    config.formId ? getForm(config.formId) : undefined,
   );
   commit({ ...data, active: attempt });
   return attempt;

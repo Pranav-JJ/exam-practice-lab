@@ -25,8 +25,11 @@ export const TOEFL_IBT_2026: Blueprint = {
   verification: {
     status: 'verified',
     verifiedOn: FORMAT_CHECKED_ON,
-    sources: [SOURCES.toeflContent, SOURCES.toeflUpdates],
-    unverifiedFields: ['Per-task item counts inside each section (varies with adaptivity)'],
+    sources: [SOURCES.toeflContent, SOURCES.toeflUpdates, SOURCES.toeflSpec],
+    unverifiedFields: [
+      'Exact split of Read in Daily Life vs Read an Academic Passage items (the specification gives 5–15 each)',
+      'Raw-to-band conversion (not published by ETS)',
+    ],
   },
   sections: [
     {
@@ -35,7 +38,8 @@ export const TOEFL_IBT_2026: Blueprint = {
       description: 'Complete words in context and answer questions on everyday and academic texts.',
       officialMinutes: 30,
       officialItemCount: 50,
-      structureNote: 'Approximate base time; adaptive.',
+      structureNote:
+        'Approximate base time; adaptive. Spec: Complete the Words 30 items; Read in Daily Life 5–15; Read an Academic Passage 5–15.',
       taskTypes: ['Complete the Words', 'Read in Daily Life', 'Read an Academic Passage'],
       questionTypes: ['fill-blank', 'single-choice'],
       gradability: 'objective',
@@ -47,7 +51,8 @@ export const TOEFL_IBT_2026: Blueprint = {
       description: 'Respond to short prompts, conversations, announcements and academic talks.',
       officialMinutes: 29,
       officialItemCount: 47,
-      structureNote: 'Approximate base time; adaptive.',
+      structureNote:
+        'Approximate base time; adaptive. Spec: Choose a Response 15–19; Conversation 10; Announcement 6–10; Academic Talk 8–16.',
       taskTypes: [
         'Listen and Choose a Response',
         'Listen to a Conversation',

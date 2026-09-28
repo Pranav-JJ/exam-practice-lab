@@ -1,5 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { defaultBlueprint, getExam, questionsForBlueprint } from '../content/catalog';
+import {
+  defaultBlueprint,
+  formsForExam,
+  getExam,
+  practicePool,
+  questionsForBlueprint,
+} from '../content/catalog';
+import { OfficialPractice, TestLineup } from '../components/TestLineup';
 import { LicenseBadge, Notice } from '../components/common';
 import {
   EmptySelectionError,
@@ -35,7 +42,7 @@ export function ExamSetupPage({ examId, query }: { examId: string; query: URLSea
   const [error, setError] = useState('');
 
   const blueprint = exam?.blueprints.find((b) => b.id === blueprintId);
-  const pool = useMemo(() => (blueprint ? questionsForBlueprint(blueprint.id) : []), [blueprint]);
+  const pool = useMemo(() => (blueprint ? practicePool(blueprint.id) : []), [blueprint]);
 
   if (!exam || !blueprint) {
     return (
@@ -111,6 +118,10 @@ export function ExamSetupPage({ examId, query }: { examId: string; query: URLSea
       <h1>{exam.fullName}</h1>
       <p className="lead">{exam.description}</p>
 
+      <TestLineup forms={formsForExam(exam.id).filter((f) => f.blueprintId === blueprint.id)} />
+
+      <h2>Build a custom set</h2>
+
       <div className="setup-grid">
         <form className="card setup-form" onSubmit={start} aria-labelledby="setup-heading">
           <h2 id="setup-heading">Set up your session</h2>
@@ -172,10 +183,10 @@ export function ExamSetupPage({ examId, query }: { examId: string; query: URLSea
                 onChange={() => setMode('mock')}
               />
               <span>
-                Mock test{' '}
+                Quick mock{' '}
                 <span className="block small muted">
-                  All sections in order. Each section is timed and keeps running if you close the
-                  page. Answers are shown at the end.
+                  All sections in order using the practice questions, with time scaled to the number
+                  of questions. For exact official timing, use a mock test above.
                 </span>
               </span>
             </label>
@@ -368,7 +379,7 @@ export function ExamSetupPage({ examId, query }: { examId: string; query: URLSea
             className="btn btn-primary btn-large"
             disabled={matching.length === 0}
           >
-            {mode === 'mock' ? 'Start mock test' : 'Start practice'}
+            {mode === 'mock' ? 'Start quick mock' : 'Start practice'}
           </button>
         </form>
 
@@ -457,6 +468,7 @@ export function ExamSetupPage({ examId, query }: { examId: string; query: URLSea
             </a>{' '}
             for official preparation material.
           </p>
+          <OfficialPractice exam={exam} />
         </aside>
       </div>
     </>
