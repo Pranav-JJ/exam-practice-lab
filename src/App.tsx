@@ -5,6 +5,7 @@ import { AboutPage } from './pages/AboutPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExamSetupPage } from './pages/ExamSetupPage';
 import { HomePage } from './pages/HomePage';
+import { PapersPage } from './pages/PapersPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { TestPage } from './pages/TestPage';
 import { href, useRoute } from './router';
@@ -14,6 +15,7 @@ const TITLES: Record<string, string> = {
   test: 'Test in progress',
   results: 'Results',
   dashboard: 'Progress',
+  papers: 'Paper library',
   about: 'About & licensing',
 };
 
@@ -42,6 +44,9 @@ export function App() {
       break;
     case 'dashboard':
       page = <DashboardPage />;
+      break;
+    case 'papers':
+      page = <PapersPage />;
       break;
     case 'about':
       page = <AboutPage />;

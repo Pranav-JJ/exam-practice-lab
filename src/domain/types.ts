@@ -230,3 +230,17 @@ export interface Exam {
   /** Links to the exam owner's own free practice material. Never copied into the app. */
   officialPractice?: ContentSource[];
 }
+
+/** A paper published by an exam owner on its own site. Listed and linked, never copied. */
+export interface PaperListing {
+  id: string;
+  examId: string;
+  title: string;
+  publisher: string;
+  url: string;
+  year?: number;
+  kind: 'full-length' | 'sample' | 'section-practice';
+  free: boolean;
+  notes: string;
+  accessedOn: string;
+}

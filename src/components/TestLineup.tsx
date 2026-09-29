@@ -11,7 +11,7 @@ export function formItems(form: TestForm) {
   return form.segments.reduce((s, g) => s + g.questionIds.length, 0);
 }
 
-function start(form: TestForm, timed: boolean) {
+export function startForm(form: TestForm, timed: boolean) {
   startPractice({
     examId: form.examId,
     blueprintId: form.blueprintId,
@@ -75,7 +75,7 @@ export function TestLineup({ forms }: { forms: TestForm[] }) {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => start(f, true)}
+                onClick={() => startForm(f, true)}
                 aria-label={`Start ${f.title} (timed)`}
               >
                 Start timed
@@ -83,7 +83,7 @@ export function TestLineup({ forms }: { forms: TestForm[] }) {
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => start(f, false)}
+                onClick={() => startForm(f, false)}
                 aria-label={`Practice ${f.title} untimed`}
               >
                 Untimed

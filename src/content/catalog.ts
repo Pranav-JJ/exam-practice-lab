@@ -140,12 +140,30 @@ const PUBLISHED = ALL_QUESTIONS.filter(
 const byId = new Map(PUBLISHED.map((q) => [q.id, q]));
 const passagesById = new Map(ALL_PASSAGES.map((p) => [p.id, p]));
 
+// Papers imported by the learner at runtime (see services/imports.ts). Kept separate from
+// the validated built-in catalog so they can be added and removed without a rebuild.
+const imported = {
+  questions: new Map<string, Question>(),
+  passages: new Map<string, Passage>(),
+  forms: [] as TestForm[],
+};
+
+export function setImportedContent(
+  papers: { questions: Question[]; passages: Passage[]; form: TestForm }[],
+) {
+  imported.questions = new Map(papers.flatMap((p) => p.questions).map((q) => [q.id, q]));
+  imported.passages = new Map(papers.flatMap((p) => p.passages).map((x) => [x.id, x]));
+  imported.forms = papers.map((p) => p.form);
+}
+
 export const getExam = (id: string) => EXAMS.find((e) => e.id === id);
 export const getBlueprint = (id: string) => ALL_BLUEPRINTS.find((b) => b.id === id);
-export const getQuestion = (id: string) => byId.get(id);
-export const getPassage = (id: string) => passagesById.get(id);
-export const questionsForBlueprint = (blueprintId: string) =>
-  PUBLISHED.filter((q) => q.blueprintId === blueprintId);
+export const getQuestion = (id: string) => byId.get(id) ?? imported.questions.get(id);
+export const getPassage = (id: string) => passagesById.get(id) ?? imported.passages.get(id);
+export const questionsForBlueprint = (blueprintId: string) => [
+  ...PUBLISHED.filter((q) => q.blueprintId === blueprintId),
+  ...[...imported.questions.values()].filter((q) => q.blueprintId === blueprintId),
+];
 export const defaultBlueprint = (exam: Exam) =>
   exam.blueprints.find((b) => b.status === 'current') ?? exam.blueprints[0]!;
 
@@ -164,5 +182,9 @@ const PUBLISHED_FORMS = ALL_FORMS.filter(
     !invalidForms.has(f.id) && f.segments.every((g) => g.questionIds.every((id) => byId.has(id))),
 );
 
-export const getForm = (id: string) => PUBLISHED_FORMS.find((f) => f.id === id);
+export const getForm = (id: string) =>
+  PUBLISHED_FORMS.find((f) => f.id === id) ?? imported.forms.find((f) => f.id === id);
+/** Built-in mock and section tests (imported papers are listed in the Paper Library). */
 export const formsForExam = (examId: string) => PUBLISHED_FORMS.filter((f) => f.examId === examId);
+export const allBuiltInForms = () => PUBLISHED_FORMS;
+export const importedForms = () => imported.forms;

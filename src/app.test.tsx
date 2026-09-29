@@ -5,6 +5,8 @@ import { App } from './App';
 import { EXAMS, getQuestion } from './content/catalog';
 import { currentQuestionId } from './domain/assessment/attempt';
 import type { Question } from './domain/types';
+import { PAPER_TEMPLATE } from './content/shared/paperTemplate';
+import { reloadPapers } from './services/imports';
 import { dispatch, getData, reloadFromStorage, startAttempt } from './services/store';
 
 const dispatchAnswer = (questionId: string, response: string | string[]) =>
@@ -426,5 +428,60 @@ describe('mock tests with official timing', () => {
       fireEvent.click(screen.getAllByRole('button', { name: 'Finish section' })[0]!);
     fireEvent.click(screen.getAllByRole('button', { name: 'Submit test' })[0]!);
     expect(await screen.findByText(/does not publish a conversion/)).toBeInTheDocument();
+  });
+});
+
+describe('paper library', () => {
+  afterEach(() => {
+    localStorage.clear();
+    reloadPapers();
+  });
+
+  it('searches built-in and official papers by text, exam and year', () => {
+    renderAt('#/papers');
+    fireEvent.change(screen.getByLabelText('Search papers'), { target: { value: 'toefl' } });
+    expect(
+      screen.getByRole('heading', { name: 'TOEFL iBT Full-Length Mock Test 1' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'GRE General Full-Length Mock Test 1' }),
+    ).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Year'), { target: { value: '2026' } });
+    expect(screen.getAllByRole('link', { name: /Open on ETS/ })).toHaveLength(2);
+    expect(
+      screen.queryByRole('heading', { name: 'TOEFL iBT Full-Length Mock Test 1' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('imports a paper, finds it, solves it with grading and survives a reload', async () => {
+    renderAt('#/papers');
+    fireEvent.change(screen.getByLabelText('Or paste the JSON'), {
+      target: { value: JSON.stringify(PAPER_TEMPLATE) },
+    });
+    const importBtn = screen.getByRole('button', { name: 'Import paper' });
+    expect(importBtn).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have the right to use this paper/ }));
+    fireEvent.click(importBtn);
+    expect(screen.getByText('Imported “My GRE Quant Drill”')).toBeInTheDocument();
+
+    act(() => reloadPapers());
+    fireEvent.change(screen.getByLabelText('Where to solve'), { target: { value: 'imported' } });
+    expect(screen.getByRole('heading', { name: 'My GRE Quant Drill' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Solve My GRE Quant Drill (timed)' }));
+    await screen.findByRole('heading', { level: 1, name: /Question 1/ });
+    expect(screen.getByRole('timer')).toHaveTextContent('5:00');
+    fireEvent.click(screen.getByRole('radio', { name: '6' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Submit test' })[0]!);
+    expect((await screen.findAllByText('1 / 3')).length).toBeGreaterThan(0);
+  });
+
+  it('shows validation errors for an invalid paper', () => {
+    renderAt('#/papers');
+    fireEvent.change(screen.getByLabelText('Or paste the JSON'), {
+      target: { value: '{"format":"nope"}' },
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have the right/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import paper' }));
+    expect(screen.getByText('The paper could not be imported')).toBeInTheDocument();
   });
 });

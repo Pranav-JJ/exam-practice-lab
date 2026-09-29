@@ -27,6 +27,9 @@ export function HomePage() {
           <a className="btn btn-primary" href="#exams">
             Choose an exam
           </a>
+          <a className="btn" href={href('/papers')}>
+            Search papers
+          </a>
           <a className="btn" href={href('/dashboard')}>
             Review progress{history.length ? ` (${history.length} attempts)` : ''}
           </a>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img">
+  <rect width="480" height="320" fill="#9ea4a8"/>
+  <rect x="0" y="0" width="480" height="60" fill="#6f777d"/>
+  <rect x="0" y="60" width="480" height="8" fill="#5a6166"/>
+  <g fill="#fdf6d8"><rect x="70" y="68" width="50" height="6"/><rect x="215" y="68" width="50" height="6"/><rect x="360" y="68" width="50" height="6"/></g>
+  <rect x="0" y="200" width="480" height="120" fill="#7b8389"/>
+  <g fill="#8a9298"><rect x="20" y="60" width="26" height="150"/><rect x="454" y="60" width="26" height="150"/><rect x="200" y="60" width="22" height="140"/></g>
+  <g opacity="0.8">
+    <rect x="80" y="150" width="70" height="30" rx="6" fill="#27ae60"/><circle cx="95" cy="182" r="7" fill="#222"/><circle cx="135" cy="182" r="7" fill="#222"/>
+    <rect x="300" y="150" width="70" height="30" rx="6" fill="#f1c40f"/><circle cx="315" cy="182" r="7" fill="#222"/><circle cx="355" cy="182" r="7" fill="#222"/>
+  </g>
+  <g stroke="#f5f5f5" stroke-width="4">
+    <line x1="60" y1="300" x2="80" y2="215"/><line x1="200" y1="300" x2="202" y2="215"/>
+    <line x1="334" y1="300" x2="314" y2="215"/><line x1="470" y1="300" x2="435" y2="215"/>
+  </g>
+  <path d="M78 250 q4 -34 30 -38 h50 q24 4 30 38 z" fill="#c0392b"/>
+  <rect x="72" y="248" width="120" height="30" rx="8" fill="#c0392b"/>
+  <path d="M96 246 q6 -26 24 -28 h34 q16 2 20 28 z" fill="#aed6f1"/>
+  <circle cx="98" cy="280" r="13" fill="#222"/><circle cx="166" cy="280" r="13" fill="#222"/>
+  <path d="M216 250 q4 -34 30 -38 h50 q24 4 30 38 z" fill="#2471a3"/>
+  <rect x="210" y="248" width="120" height="30" rx="8" fill="#2471a3"/>
+  <path d="M234 246 q6 -26 24 -28 h34 q16 2 20 28 z" fill="#aed6f1"/>
+  <circle cx="236" cy="280" r="13" fill="#222"/><circle cx="304" cy="280" r="13" fill="#222"/>
+  <path d="M346 250 q4 -34 30 -38 h50 q24 4 30 38 z" fill="#ecf0f1"/>
+  <rect x="340" y="248" width="120" height="30" rx="8" fill="#ecf0f1"/>
+  <path d="M364 246 q6 -26 24 -28 h34 q16 2 20 28 z" fill="#85929e"/>
+  <circle cx="366" cy="280" r="13" fill="#222"/><circle cx="434" cy="280" r="13" fill="#222"/>
+</svg>

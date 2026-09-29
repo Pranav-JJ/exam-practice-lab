@@ -1,0 +1,113 @@
+import type { PaperListing } from '../../domain/types';
+import { FORMAT_CHECKED_ON } from './sources';
+
+// Papers the exam owners publish themselves. They are listed and linked so learners
+// can solve them on the official site; their questions are never copied into this app.
+// Only add an entry after opening the page and confirming what it offers.
+const at = FORMAT_CHECKED_ON;
+
+export const OFFICIAL_PAPERS: PaperListing[] = [
+  {
+    id: 'ets-toefl-sample-2026-1',
+    examId: 'toefl',
+    title: 'TOEFL iBT Sample Test (January 2026 format) – 1',
+    publisher: 'ETS',
+    url: 'https://www.ets.org/toefl/test-takers/ibt/prepare/sample-test-jan-2026-1.html',
+    year: 2026,
+    kind: 'full-length',
+    free: true,
+    notes: 'Full-length practice test for the updated TOEFL iBT. Requires a short sign-up form.',
+    accessedOn: at,
+  },
+  {
+    id: 'ets-toefl-sample-2026-2',
+    examId: 'toefl',
+    title: 'TOEFL iBT Sample Test (January 2026 format) – 2',
+    publisher: 'ETS',
+    url: 'https://www.ets.org/toefl/test-takers/ibt/prepare/sample-test-jan-2026-2.html',
+    year: 2026,
+    kind: 'full-length',
+    free: true,
+    notes: 'A second full-length practice test for the updated format.',
+    accessedOn: at,
+  },
+  {
+    id: 'ets-toefl-prepare',
+    examId: 'toefl',
+    title: 'TOEFL iBT official preparation (free practice sets from previous tests)',
+    publisher: 'ETS',
+    url: 'https://www.ets.org/toefl/test-takers/ibt/prepare.html',
+    kind: 'section-practice',
+    free: true,
+    notes: 'Hub for free practice sets and paid official practice tests.',
+    accessedOn: at,
+  },
+  {
+    id: 'ets-toeic-lr-sample',
+    examId: 'toeic',
+    title: 'TOEIC Listening and Reading Sample Test (PDF)',
+    publisher: 'ETS',
+    url: 'https://www.eu.ets.org/content/dam/ets-org/eu/pdfs/toeic/toeic-listening-and-reading-sample-test.pdf',
+    kind: 'sample',
+    free: true,
+    notes: 'Official sample questions for Parts 1–7 with answers.',
+    accessedOn: at,
+  },
+  {
+    id: 'ets-toeic-prepare',
+    examId: 'toeic',
+    title: 'TOEIC preparation materials',
+    publisher: 'ETS',
+    url: 'https://www.ets.org/toeic/test-takers/prepare.html',
+    kind: 'section-practice',
+    free: true,
+    notes: 'Examinee handbooks, sample tests and official courses.',
+    accessedOn: at,
+  },
+  {
+    id: 'ielts-academic-samples',
+    examId: 'ielts',
+    title: 'IELTS Academic sample test questions',
+    publisher: 'IELTS',
+    url: 'https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test',
+    kind: 'sample',
+    free: true,
+    notes: 'Official sample questions for all four sections, with answers.',
+    accessedOn: at,
+  },
+  {
+    id: 'bc-ielts-academic-practice',
+    examId: 'ielts',
+    title: 'Free IELTS Academic practice tests (questions from past papers)',
+    publisher: 'British Council',
+    url: 'https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic',
+    kind: 'section-practice',
+    free: true,
+    notes:
+      'Listening, Reading, Writing and Speaking practice using real IELTS questions from past papers.',
+    accessedOn: at,
+  },
+  {
+    id: 'idp-ielts-practice',
+    examId: 'ielts',
+    title: 'IELTS free practice tests',
+    publisher: 'IDP IELTS',
+    url: 'https://ielts.idp.com/prepare/article-free-practice-tests',
+    kind: 'section-practice',
+    free: true,
+    notes: 'Free practice tests and answers for each section.',
+    accessedOn: at,
+  },
+  {
+    id: 'ets-gre-powerprep',
+    examId: 'gre',
+    title: 'GRE POWERPREP practice tests 1 and 2',
+    publisher: 'ETS',
+    url: 'https://www.ets.org/gre/test-takers/general-test/prepare/powerprep.html',
+    kind: 'full-length',
+    free: true,
+    notes:
+      'Two free full-length tests (one untimed, one timed) in the current shorter format. Needs a free ETS account.',
+    accessedOn: at,
+  },
+];

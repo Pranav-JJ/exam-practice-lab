@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+// Registers imported papers with the catalog before an attempt that uses them is restored.
+import './imports';
 import {
   getBlueprint,
   getForm,

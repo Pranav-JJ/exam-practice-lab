@@ -4,6 +4,7 @@ import { Disclaimer } from './common';
 
 const NAV = [
   { path: '/', label: 'Exams', match: (s?: string) => !s || s === 'exam' },
+  { path: '/papers', label: 'Paper library', match: (s?: string) => s === 'papers' },
   { path: '/dashboard', label: 'Progress', match: (s?: string) => s === 'dashboard' },
   { path: '/about', label: 'About & licensing', match: (s?: string) => s === 'about' },
 ];
